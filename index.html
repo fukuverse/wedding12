@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приглашение на свадьбу — Влад и Диана (Indigo Edition)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            /* Глубокий чернильно-синий ночной градиент со свечением */
+            background: radial-gradient(circle at 50% 40%, #0b132b 0%, #060814 100%);
+            color: #ced4da;
+        }
+        .wrapper { width: 100%; max-width: 450px; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px 10px; z-index: 10; }
+        
+        /* ЭФФЕКТ ПАДАЮЩЕЙ ЛУННОЙ ПЫЛИ */
+        .space-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; }
+        .dust-particle { position: absolute; top: -20px; pointer-events: none; animation: spaceFall linear infinite; color: #8ecae6; opacity: 0; }
+        @keyframes spaceFall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg) scale(0.5); opacity: 0; }
+            15% { opacity: 0.6; }
+            85% { opacity: 0.6; }
+            100% { transform: translateY(105vh) translateX(25px) rotate(360deg) scale(1); opacity: 0; }
+        }
+
+        .screen { display: none; width: 100%; text-align: center; animation: pageShift 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .screen.active { display: flex; flex-direction: column; align-items: center; }
+        @keyframes pageShift { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* КЛАССИЧЕСКИЙ КОНВЕРТ */
+        .envelope-shield {
+            width: 100%; max-width: 360px; background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 4px; padding: 60px 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.6); margin-bottom: 25px; backdrop-filter: blur(8px);
+        }
+        .wax-seal {
+            width: 70px; height: 70px; border-radius: 50%; background: #1c2541; color: #9ab8d6;
+            border: 1px solid rgba(255, 255, 255, 0.25); display: flex; align-items: center; justify-content: center; margin: 0 auto 35px; font-size: 1.2rem; font-weight: 300; letter-spacing: 2px;
+        }
+        .envelope-hint { font-size: 0.75rem; letter-spacing: 5px; margin-bottom: 12px; color: #8ecae6; text-transform: uppercase; }
+        .guest-title { font-size: 2rem; margin-bottom: 45px; font-weight: 300; color: #ffffff; letter-spacing: 1px; }
+        .btn-reveal {
+            background: transparent; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.5); padding: 14px 40px;
+            font-size: 0.8rem; letter-spacing: 3px; cursor: pointer; text-transform: uppercase; transition: all 0.3s; border-radius: 2px;
+        }
+        .btn-reveal:hover { border-color: #ffffff; background: rgba(255,255,255,0.08); }
+
+        /* ИНФОРМАЦИОННАЯ КАРТОЧКА */
+        .main-card {
+            width: 100%; padding: 50px 24px; background: rgba(11, 19, 43, 0.8); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px; box-shadow: 0 40px 80px rgba(0,0,0,0.7); display: flex; flex-direction: column; gap: 40px; backdrop-filter: blur(12px);
+        }
+        .tagline { font-size: 0.75rem; letter-spacing: 6px; color: #8ecae6; text-transform: uppercase; }
+        .couple-names { font-size: 2.5rem; font-weight: 300; letter-spacing: 3px; color: #ffffff; }
+        
+        /* Таймер обратного отсчета */
+        .timer-section { background: rgba(6, 8, 20, 0.5); padding: 20px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); }
+        .timer-header { font-size: 0.7rem; letter-spacing: 4px; color: #8ecae6; text-transform: uppercase; margin-bottom: 15px; }
+        .timer-grid { display: flex; justify-content: center; gap: 12px; }
+        .grid-cell { display: flex; flex-direction: column; min-width: 50px; }
+        .num { font-size: 1.7rem; font-weight: 300; color: #ffffff; }
+        .lbl { font-size: 0.55rem; color: #8ecae6; opacity: 0.8; margin-top: 5px; letter-spacing: 2px; text-transform: uppercase; }
+        .splitter { font-size: 1.3rem; color: rgba(255,255,255,0.15); align-self: center; margin-top: -15px; }
+
+        /* Блоки с деталями */
+        .details-container { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .detail-item { padding: 20px 10px; background: rgba(28, 37, 65, 0.4); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 4px; text-align: center; }
+        .detail-item h4 { font-size: 0.7rem; letter-spacing: 3px; margin-bottom: 10px; color: #8ecae6; text-transform: uppercase; }
+        .detail-item p { font-size: 0.85rem; line-height: 1.5; color: #ffffff; font-weight: 300; }
+        .wide-item { grid-column: span 2; padding: 25px 15px; }
+        
+        /* Кнопка навигации */
+        .btn-navigation {
+            display: inline-block; background: transparent; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 28px; font-size: 0.75rem; margin-top: 15px; text-decoration: none; letter-spacing: 2px; text-transform: uppercase; transition: all 0.2s; border-radius: 2px;
+        }
+        .btn-navigation:hover { border-color: #ffffff; background: rgba(255,255,255,0.05); }
+
+        /* Форма RSVP */
+        .rsvp-block { background: rgba(6, 8, 20, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); padding: 28px 20px; border-radius: 6px; }
+        .rsvp-head { font-size: 1.05rem; color: #ffffff; margin-bottom: 8px; font-weight: 300; letter-spacing: 1px; }
+        .rsvp-row { display: flex; gap: 15px; justify-content: center; margin-top: 22px; }
+        .action-btn { padding: 13px 0; cursor: pointer; font-size: 0.75rem; width: 45%; letter-spacing: 2px; text-transform: uppercase; border: none; transition: all 0.2s; border-radius: 2px; }
+        .btn-confirm { background: #ffffff; color: #060814; font-weight: 500; }
+        .btn-decline { background: transparent; color: #ced4da; border: 1px solid rgba(255, 255, 255, 0.25); }
+        .btn-decline:hover { background: rgba(255,255,255,0.05); }
+        .notification-text { margin-top: 18px; font-size: 0.8rem; display: none; color: #8ecae6; font-style: italic; }
+        .closing-phrase { font-size: 0.75rem; letter-spacing: 4px; color: #8ecae6; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <div class="space-container" id="space"></div>
+    <div class="wrapper">
+        <!-- Экран 1: Конверт -->
+        <div id="screen-envelope" class="screen active">
+            <div class="envelope-shield">
+                <div class="wax-seal">V&D</div>
+                <div class="envelope-hint">Wedding Invitation</div>
+                <h1 class="guest-title">Дорогого Гостя</h1>
+                <button class="btn-reveal" onclick="revealCard()">Открыть</button>
+            </div>
+        </div>
+        <!-- Экран 2: Карточка -->
+        <div id="screen-main" class="screen">
+            <div class="main-card">
+                <div class="tagline">Приглашение</div>
+                <div class="couple-names">Влад & Диана</div>
+                <div style="font-size: 0.9rem; line-height: 1.7; opacity: 0.85; font-weight: 300; padding: 0 10px;">
+                    Мы будем счастливы разделить с вами атмосферу любви, тепла и искренних эмоций в день нашей свадьбы.
+                </div>
+                
+                <!-- Таймер -->
+                <div class="timer-section">
+                    <div class="timer-header">До торжества осталось:</div>
+                    <div class="timer-grid">
+                        <div class="grid-cell"><span id="d-val">00</span><span class="lbl">дней</span></div>
+                        <div class="splitter">:</div>
+                        <div class="grid-cell"><span id="h-val">00</span><span class="lbl">часов</span></div>
+                        <div class="splitter">:</div>
+                        <div class="grid-cell"><span id="m-val">00</span><span class="lbl">минут</span></div>
+                        <div class="splitter">:</div>
+                        <div class="grid-cell"><span id="s-val">00</span><span class="lbl">секунд</span></div>
+                    </div>
+                </div>
+
+                <!-- Детали -->
+                <div class="details-container">
+                    <div class="detail-item">
+                        <h4>ДАТА</h4>
+                        <p style="font-size:1rem; margin-bottom:2px;">20.09.2027</p>
+                        <p style="opacity:0.6; font-size:0.75rem;">Понедельник</p>
+                    </div>
+                    <div class="detail-item">
+                        <h4>ВРЕМЯ</h4>
+                        <p>Никах — 14:00</p>
+                        <p>Банкет — 18:00</p>
+                    </div>
+                    <div class="detail-item wide-item">
+                        <h4>ЛОКАЦИЯ</h4>
+                        <p style="margin-bottom: 5px;">Ресторанный комплекс «Жемчужина»</p>
+                        <p style="opacity: 0.6; font-size: 0.8rem;">г. Ташкент, ул. Навои, д. 12</p>
+                        <a href="https://maps.google.com" target="_blank" class="btn-navigation">Открыть карту</a>
+                    </div>
+                </div>
+
+                <!-- RSVP -->
+                <div class="rsvp-block">
+                    <div class="rsvp-head">Подтвердите ваше присутствие</div>
+                    <p style="font-size: 0.75rem; opacity: 0.6; letter-spacing: 0.5px;">Сделайте выбор, пожалуйста, до 01.09.2027</p>
+                    <div class="rsvp-row">
+                        <button class="action-btn btn-confirm" onclick="sendReply('Да')">Я приеду</button>
+                        <button class="action-btn btn-decline" onclick="sendReply('Нет')">Не смогу</button>
+                    </div>
+                    <div class="notification-text" id="notify"></div>
+                </div>
+                
+                <div class="closing-phrase">Ждем вас!</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function revealCard() { document.getElementById('screen-envelope').classList.remove('active'); document.getElementById('screen-main').classList.add('active'); }
+        function sendReply(choice) { const n = document.getElementById('notify'); n.style.display = 'block'; n.innerHTML = choice === 'Да' ? "Замечательно! Мы внесли вас в список гостей. ✨" : "Очень жаль. Благодарим за ответ!"; }
+        
+        const targetDate = new Date("Sep 20, 2027 14:00:00").getTime();
+        function runTimer() {
+            const current = new Date().getTime(); const gap = targetDate - current;
+            if (gap <= 0) { document.querySelector(".timer-grid").innerHTML = "<div>Рады видеть вас сегодня!</div>"; return; }
+            const day = Math.floor(gap/(1000*60*60*24)), hr = Math.floor((gap%(1000*60*60*24))/(1000*60*60)), min = Math.floor((gap%(1000*60))/(1000*60)), sec = Math.floor((gap%(1000*60))/1000);
+            document.getElementById("d-val").innerText = String(day).padStart(2,'0'); document.getElementById("h-val").innerText = String(hr).padStart(2,'0'); document.getElementById("m-val").innerText = String(min).padStart(2,'0'); document.getElementById("s-val").innerText = String(sec).padStart(2,'0');
+        }
+        setInterval(runTimer, 1000); runTimer();
+
+        // Массив символов космической / лунной пыли
+        const spaceSymbols = ['✧', '✦', '•', '°', '·'];
+
+        function spawnDust() {
+            const area = document.getElementById('space'); if(!area) return;
+            const item = document.createElement('div'); item.className = 'dust-particle';
+            item.innerText = spaceSymbols[Math.floor(Math.random() * spaceSymbols.length)];
+            
+            item.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 6 + 10; 
+            item.style.fontSize = size + 'px';
+            
+            if (Math.random() > 0.6) { 
+                item.style.color = '#ffffff'; 
+            }
+            
+            const duration = Math.random() * 4 + 5; 
+            item.style.animationDuration = duration + 's';
+            
+            area.appendChild(item); 
+            setTimeout(() => { item.remove(); }, duration * 1000);
+        }
+        setInterval(spawnDust, 350);
+    </script>
+</body>
+</html>
